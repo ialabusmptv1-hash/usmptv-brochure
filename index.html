@@ -1,0 +1,821 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>USMPTV — Brochure 2025</title>
+<meta name="description" content="Brochure digital de USMPTV, el primer canal educativo del Perú.">
+<style>
+  :root {
+    --ink: #f3f5fb;
+    --muted: #aab3cf;
+    --accent: #f5a524;
+    --paper: #f7f8fb;
+    --pill: rgba(16, 20, 36, .55);
+    --pill-hover: rgba(255, 255, 255, .14);
+    --ease: cubic-bezier(.45, .05, .25, 1);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    position: relative;
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    /* Azul marino oscuro a casi negro, con textura de puntos muy sutil */
+    background:
+      linear-gradient(180deg, rgba(5,13,32,.72) 0%, rgba(8,22,52,.80) 60%, rgba(5,13,32,.92) 100%),
+      url('bg/campus.jpg') center / cover no-repeat fixed;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+
+  /* Barra superior */
+  .topbar { position: relative; z-index: 3; display: flex; justify-content: center; align-items: center; padding: 14px 16px 8px; }
+  .toolbar {
+    display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 999px;
+    background: var(--pill);
+    backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    box-shadow: 0 8px 24px rgba(0,0,0,.25);
+  }
+  .tool {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--ink); cursor: pointer;
+    transition: background .2s, transform .15s;
+  }
+  .tool:hover { background: var(--pill-hover); }
+  .tool:active { transform: scale(.94); }
+  .tool:focus-visible, .nav:focus-visible, .dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tool:disabled { opacity: .3; cursor: default; background: transparent; }
+  .tool.active { color: var(--accent); }
+  .tool svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .tool svg .fill { fill: currentColor; stroke: none; }
+  .sep { width: 1px; height: 22px; background: rgba(255,255,255,.18); margin: 0 6px; }
+
+  .counter, .brand {
+    position: absolute; top: 22px; z-index: 3;
+    padding: 8px 14px; border-radius: 999px; background: var(--pill); font-size: 14px;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .counter { right: 18px; font-variant-numeric: tabular-nums; }
+  .brand { left: 18px; font-weight: 700; letter-spacing: .04em; font-size: 15px; }
+  .brand span { color: var(--accent); }
+
+  /* Escenario */
+  .stage {
+    position: relative; z-index: 1; flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 84px;
+  }
+  .stage.zoomed { overflow: auto; align-items: flex-start; }
+
+  /* Libro. Una vista doble mide 2.83 × la altura (dos páginas A4 horizontales).
+     StPageFlip dibuja dentro de #inner. */
+  .book {
+    /* Propiedades animables para que el recorte y el desplazamiento se muevan igual que el volteo */
+    --bh: min(calc(100dvh - 130px), calc(92vw / 2.83), 1100px);
+    --mask-l: 0%; --mask-r: 100%; --shift: 0%;
+    position: relative;
+    height: var(--bh);
+    width: calc(var(--bh) * 2.83);
+    margin: 0 auto;
+    transform: translateX(var(--shift));
+    -webkit-mask-image: linear-gradient(to right, transparent var(--mask-l), #000 var(--mask-l), #000 var(--mask-r), transparent var(--mask-r));
+            mask-image: linear-gradient(to right, transparent var(--mask-l), #000 var(--mask-l), #000 var(--mask-r), transparent var(--mask-r));
+    /* El recorte de la página vacía cambia en la segunda mitad del volteo */
+    transition: --mask-l .45s var(--ease) .45s, --mask-r .45s var(--ease) .45s, --shift .9s var(--ease), width .6s var(--ease), height .6s var(--ease);
+    filter: drop-shadow(0 40px 60px rgba(0,0,0,.45));
+  }
+  @property --mask-l { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+  @property --mask-r { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+  @property --shift  { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+
+  .book.zoomed { --bh: calc(100dvh * 1.6); }
+
+  /* Libro cerrado: la portada centrada sobre una tapa, con sombra. Al abrir, la tapa se expande
+     a la mitad izquierda (papel de guarda) y la portada pasa a la derecha. */
+  .book { --pw: calc(var(--bh) * 1.415); }
+  #closed {
+    position: absolute; inset: 0; display: none;
+    transform: none;
+    transform-origin: 50% 50%;
+    transition: transform .75s var(--ease);
+  }
+  #closed.open { transform: none; }
+  .book.closed-mode #closed { display: block; }
+  .book.closed-mode #inner { visibility: hidden; }
+  #closed .board {
+    position: absolute; border-radius: 6px;
+    background: url('cover/endpaper.jpg') center / cover;
+    left: calc(50% - var(--bh) * 0.66); width: calc(var(--bh) * 1.32);
+    top: -2%; height: 104%;
+    box-shadow: 0 34px 60px -22px rgba(0,0,0,.75);
+    transition: left .75s var(--ease), width .75s var(--ease), top .75s var(--ease), height .75s var(--ease), border-radius .75s, box-shadow .75s;
+  }
+  /* Cerrado: la portada en su proporción real (1.246). Abierto: la mitad derecha, como en el libro. */
+  #closed .cov {
+    position: absolute; top: 0; height: 100%;
+    left: calc(50% - var(--bh) * 0.623); width: calc(var(--bh) * 1.246);
+    transition: left .75s var(--ease), width .75s var(--ease);
+  }
+  #closed .cov img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #closed .cov .full { display: none; }
+  #closed.open .cov .full { display: block; }
+  #closed.open .cov .raw { display: none; }
+  #closed.open .board { left: 0; width: 50%; top: 0; height: 100%; border-radius: 4px 0 0 4px; box-shadow: none; }
+  #closed.open .cov { left: 50%; width: 50%; }
+
+  /* Cierre: la contraportada cerrada, espejo de la portada (la mitad izquierda cuando está abierta) */
+  #closedEnd {
+    position: absolute; inset: 0; display: none;
+    transition: transform .75s var(--ease);
+  }
+  #closedEnd.open { transform: none; }
+  .book.closed-end #closedEnd { display: block; }
+  .book.closed-end #inner { visibility: hidden; }
+  #closedEnd .board {
+    position: absolute; border-radius: 6px;
+    background: url('cover/endpaper.jpg') center / cover;
+    left: calc(50% - var(--bh) * 0.66); width: calc(var(--bh) * 1.32);
+    top: -2%; height: 104%;
+    box-shadow: 0 34px 60px -22px rgba(0,0,0,.75);
+    transition: left .75s var(--ease), width .75s var(--ease), top .75s var(--ease), height .75s var(--ease), border-radius .75s, box-shadow .75s;
+  }
+  #closedEnd .cov {
+    position: absolute; top: 0; height: 100%;
+    left: calc(50% - var(--bh) * 0.623); width: calc(var(--bh) * 1.246);
+    transition: left .75s var(--ease), width .75s var(--ease);
+  }
+  #closedEnd .cov img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #closedEnd .cov .full { display: none; }
+  #closedEnd.open .cov .full { display: block; }
+  #closedEnd.open .cov .raw { display: none; }
+  #closedEnd.open .board { left: 50%; width: 50%; top: 0; height: 100%; border-radius: 4px 4px 4px 4px; box-shadow: none; }
+  #closedEnd.open .cov { left: 0; width: 50%; }
+  #inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .stf__item { background: var(--paper); }
+  .stf__item img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; user-select: none; }
+
+  /* Portada y contraportada van solas y centradas: el libro se desplaza medio lomo
+     y se recorta la mitad vacía del lienzo. */
+  .book.at-cover { --mask-l: 50%; --shift: -25%; }   /* solo la página derecha (portada) */
+  /* Contraportada: página sola, centrada; reemplaza al libro en la vista final */
+  #endCover {
+    position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1.415;
+    transform: translateX(-50%); opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .5s var(--ease), visibility .5s;
+    box-shadow: 0 30px 50px -22px rgba(0,0,0,.6);
+  }
+  #endCover img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .book.end #endCover { opacity: 1; visibility: visible; }
+  .book.end #inner { visibility: hidden; }
+
+  /* Flechas laterales */
+  .nav {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 6;
+    width: 56px; height: 56px; border-radius: 50%; border: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--pill); color: var(--ink); cursor: pointer;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: background .2s, opacity .2s;
+  }
+  .nav:hover:not(:disabled) { background: var(--pill-hover); }
+  .nav:disabled { opacity: 0; pointer-events: none; }
+  .nav.prev { left: 14px; }
+  .nav.next { right: 14px; }
+  .nav svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Inferior */
+  .bottombar { position: relative; z-index: 3; padding: 10px 16px 18px; display: flex; justify-content: center; }
+  .bottom-stack { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .hint { color: var(--muted); font-size: 13px; text-align: center; }
+  .dots {
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center;
+    max-width: 100%; padding: 8px 12px; border-radius: 999px; background: var(--pill);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .dot {
+    width: 9px; height: 9px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+    background: rgba(255,255,255,.35); transition: all .3s var(--ease);
+  }
+  .dot:hover { background: rgba(255,255,255,.7); }
+  .dot.on { background: var(--accent); width: 22px; border-radius: 999px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%) translateY(10px);
+    background: var(--pill); padding: 10px 16px; border-radius: 999px; font-size: 14px;
+    opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+  /* Controles para celular: en PC no cambian (el grupo se ve como siempre, el menú "···" y el salto no aparecen) */
+  .m-more, .jump { display: none; }
+  .m-group { display: contents; }
+  .jump {
+    align-items: center; gap: 6px; padding: 5px 5px 5px 14px; border-radius: 999px;
+    background: var(--glass); border: 1px solid var(--glass-line); font-size: 13px; color: var(--txt-soft);
+  }
+  .jump input {
+    width: 58px; height: 30px; border-radius: 999px; border: 1px solid var(--glass-line);
+    background: rgba(255,255,255,.07); color: #fff; text-align: center; font: inherit;
+    font-variant-numeric: tabular-nums; -moz-appearance: textfield;
+  }
+  .jump input::-webkit-outer-spin-button, .jump input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .jump button {
+    height: 30px; padding: 0 14px; border: 0; border-radius: 999px; cursor: pointer;
+    background: var(--accent); color: #1a1205; font: inherit; font-weight: 600; font-size: 12.5px;
+  }
+  .jump input:focus-visible, .jump button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Celular y tableta en vertical: una página a la vez, a todo el ancho disponible */
+  @media (max-width: 900px) {
+    .topbar { flex-wrap: wrap; gap: 8px; padding: 12px 12px 6px; }
+    .brand { display: none; }
+    .counter { position: static; align-self: center; margin: 4px auto 0; }
+    .tool { width: 40px; height: 40px; }
+    .hide-sm { display: none !important; }
+    .stage { padding: 0 12px; }
+    .book, .book.zoomed {
+      --bh: auto; width: min(100%, calc(72dvh * 1.415)); height: auto; aspect-ratio: 842 / 595;
+    }
+    .book #closed, .book #closedEnd, .book #endCover { display: none !important; }
+    .nav { display: none; }
+    .bottombar .dots { display: none; }
+    .bottombar { padding: 8px 16px 14px; }
+    .hint { font-size: 12px; }
+    .toolbar { position: relative; }
+    .toolbar .sep { display: none; }
+    .m-more { display: inline-flex; }
+    .m-group { display: none; }
+    .m-group.open {
+      display: flex; flex-direction: column; gap: 2px; position: absolute; top: calc(100% + 8px); right: 0;
+      padding: 6px; border-radius: 16px; z-index: 8;
+      background: rgba(10, 16, 32, .92); border: 1px solid var(--glass-line);
+      box-shadow: 0 16px 36px rgba(0,0,0,.4);
+    }
+    .jump { display: flex; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book { transition: none !important; }
+  }
+  /* ---------- Afinado visual: barra superior y controles más discretos ---------- */
+  :root {
+    --glass: rgba(10, 16, 32, .42);
+    --glass-line: rgba(255, 255, 255, .10);
+    --txt-soft: rgba(230, 236, 250, .78);
+  }
+  .topbar { padding: 16px 20px 6px; }
+  .toolbar {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    padding: 4px;
+    gap: 0;
+    box-shadow: 0 10px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .tool { width: 36px; height: 36px; color: var(--txt-soft); }
+  .tool:hover { color: #fff; background: rgba(255,255,255,.08); }
+  .tool svg { width: 18px; height: 18px; stroke-width: 1.8; }
+  .tool.active { color: var(--accent); }
+  .sep { height: 18px; background: var(--glass-line); margin: 0 4px; }
+  .counter, .brand {
+    top: 20px;
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    font-size: 12.5px;
+    letter-spacing: .02em;
+    color: var(--txt-soft);
+    padding: 7px 13px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.2);
+  }
+  .brand { font-weight: 600; font-size: 13px; color: #fff; }
+  .brand span { color: var(--accent); }
+  .counter { font-weight: 500; }
+  .bottombar { padding: 6px 16px 16px; }
+  .bottom-stack { gap: 6px; }
+  .hint { font-size: 12px; color: rgba(200, 210, 235, .62); letter-spacing: .01em; }
+  .dots {
+    background: transparent; border: 0; padding: 4px 6px;
+    backdrop-filter: none; -webkit-backdrop-filter: none; gap: 8px;
+  }
+  .dot { width: 6px; height: 6px; background: rgba(255,255,255,.24); }
+  .dot:hover { background: rgba(255,255,255,.6); }
+  .dot.on { width: 20px; background: var(--accent); }
+  .nav { width: 48px; height: 48px; background: var(--glass); border: 1px solid var(--glass-line); }
+  .nav:hover:not(:disabled) { background: rgba(255,255,255,.12); }
+  .nav svg { width: 22px; height: 22px; }</style>
+</head>
+<body>
+
+<div class="brand">USMP<span>TV</span> · Brochure 2025</div>
+
+<header class="topbar">
+  <div class="toolbar" role="toolbar" aria-label="Controles del brochure">
+    <button class="tool hide-sm" id="zoom" title="Ampliar / reducir" aria-label="Ampliar o reducir" aria-pressed="false">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M11 8v6M8 11h6"/></svg>
+    </button>
+    <button class="tool" id="sound" title="Sonido de paso de página" aria-label="Sonido" aria-pressed="true">
+      <svg viewBox="0 0 24 24" id="soundIcon"></svg>
+    </button>
+    <span class="sep"></span>
+    <button class="tool hide-sm" id="first" title="Primera vista (Inicio)" aria-label="Primera vista"><svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
+    <button class="tool" id="prev" title="Anterior (←)" aria-label="Vista anterior"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="tool" id="next" title="Siguiente (→)" aria-label="Vista siguiente"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button class="tool hide-sm" id="last" title="Última vista (Fin)" aria-label="Última vista"><svg viewBox="0 0 24 24"><path d="M6 17l5-5-5-5M13 17l5-5-5-5"/></svg></button>
+    <span class="sep"></span>
+    <button class="tool m-more" id="more" title="Más opciones" aria-label="Más opciones" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" class="fill"/><circle cx="12" cy="12" r="1.6" class="fill"/><circle cx="19" cy="12" r="1.6" class="fill"/></svg></button>
+    <div class="m-group" id="mGroup">
+    <button class="tool" id="auto" title="Pasar páginas solo" aria-label="Reproducción automática" aria-pressed="false">
+      <svg viewBox="0 0 24 24" id="autoIcon"></svg>
+    </button>
+    <button class="tool" id="share" title="Compartir" aria-label="Compartir"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+    <button class="tool" id="full" title="Pantalla completa (F)" aria-label="Pantalla completa"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="counter" id="counter" aria-live="polite">—</div>
+
+<main class="stage" id="stage">
+  <button class="nav prev" id="navPrev" aria-label="Vista anterior"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="book" id="book"><div id="inner"></div><div id="closedEnd"><div class="board"></div><div class="cov"><img class="raw" src="cover/contraportada_raw.jpg" alt="Contraportada"><img class="full" src="cover/contraportada_full.jpg" alt=""></div></div><div id="closed"><div class="board"></div><div class="cov"><img class="raw" src="cover/portada_raw.jpg" alt="Portada"><img class="full" src="cover/portada_full.jpg" alt=""></div></div><div id="endCover"><img src="cover/contraportada_full.jpg" alt="Contraportada"></div></div>
+  <button class="nav next" id="navNext" aria-label="Vista siguiente"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+</main>
+
+<footer class="bottombar">
+  <div class="bottom-stack">
+    <div class="hint" id="hint">Arrastra una esquina de la página hacia el centro para pasarla</div>
+    <div class="dots" id="dots" aria-label="Ir a una vista"></div>
+    <form class="jump" id="jump" autocomplete="off"><span>Ir a la pág.</span><input id="jumpIn" type="number" inputmode="numeric" min="1" max="32" aria-label="Número de página, del 1 al 32"><span>/ 32</span><button type="submit">Ir</button></form>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<span class="sr" id="sr" aria-live="polite"></span>
+
+<script src="js/page-flip.browser.js"></script>
+<script>
+/* ---------- Contenido ----------
+   Páginas del libro, en orden: portada, p01…p32, contraportada.
+   Vistas: 0 = portada sola; k = páginas 2k-1 y 2k; 17 = contraportada sola. */
+const PAGE_FILES = [
+  'cover/portada_full.jpg',
+  ...Array.from({length: 32}, (_, i) => `pages/p${String(i + 1).padStart(2, '0')}.jpg`),
+  'cover/contraportada_full.jpg',
+];
+const VIEWS = 18;                     // 0 = portada, 1..16 = dobles, 17 = contraportada
+// Lo que dibuja StPageFlip: portada + p01…p32 + una hoja en blanco para que la última hoja tenga reverso
+// Papel de guarda: la portada va a la derecha y a la izquierda hay una página del color del brochure.
+// Así no aparece blanco al girar. Pares (2k, 2k+1) = vistas: 0 = guarda|portada, 17 = contra|guarda.
+const LIB_FILES = ['cover/endpaper.jpg', ...PAGE_FILES, 'cover/endpaper.jpg'];
+const LAST_LIB = LIB_FILES.length - 1;
+let pendingEnd = false;                      // se usa al terminar el último volteo
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  book: $('book'), inner: $('inner'), counter: $('counter'), dots: $('dots'), toast: $('toast'), sr: $('sr'),
+  prev: $('prev'), next: $('next'), navPrev: $('navPrev'), navNext: $('navNext'),
+  first: $('first'), last: $('last'), zoom: $('zoom'), sound: $('sound'),
+  auto: $('auto'), share: $('share'), full: $('full'), stage: $('stage'),
+  soundIcon: $('soundIcon'), autoIcon: $('autoIcon'),
+};
+
+function viewOf(p) {
+  return Math.max(0, Math.min(VIEWS - 1, Math.floor(p / 2)));
+}
+function pageOfView(v) {
+  return 2 * Math.max(0, Math.min(VIEWS - 1, v));
+}
+function viewLabel(v) {
+  if (v === 0) return 'Portada';
+  if (v === VIEWS - 1) return 'Contraportada';
+  return `${2 * v - 1}–${2 * v}`;
+}
+function readHash() {
+  const m = location.hash.match(/v=(\d+)/);
+  if (!m) return 0;
+  const n = Number(m[1]) - 1;
+  return n >= 0 && n < VIEWS ? n : 0;
+}
+
+/* ---------- Estado ---------- */
+let view = readHash();
+let zoomed = false;
+let autoTimer = null;
+let flipping = false;
+let pageFlip = null;
+let soundOn = true;
+try { soundOn = localStorage.getItem('brochure-sound') !== 'off'; } catch (e) {}
+
+const isPhone = () => window.matchMedia('(max-width: 900px)').matches;
+
+/* ---------- Vista de una página (celular y tableta vertical) ---------- */
+const PHONE_LAST = PAGE_FILES.length - 1;
+let phonePage = isPhone() ? Math.max(0, 2 * view - 1) : 0;   // índice en PAGE_FILES
+
+/* Refresca contador, flechas y campo de salto según la página actual */
+function phoneSync() {
+  const next = phonePage;
+  const label = next === 0 ? 'Portada' : next === PHONE_LAST ? 'Contraportada' : `Página ${next} de ${PHONE_LAST - 1}`;
+  els.counter.textContent = label;
+  els.prev.disabled = els.navPrev.disabled = next === 0;
+  els.next.disabled = els.navNext.disabled = next === PHONE_LAST;
+  els.first.disabled = next === 0;
+  els.last.disabled = next === PHONE_LAST;
+  els.sr.textContent = `${label}, ${next + 1} de ${PAGE_FILES.length}`;
+  $('jumpIn').value = next > 0 && next < PHONE_LAST ? next : '';
+}
+
+/* Celular y tableta vertical: el mismo giro de página que en PC, una página a la vez */
+function mountPhoneBook() {
+  if (els.book.offsetWidth < 50) { setTimeout(mountPhoneBook, 120); return; }
+  if (pageFlip) { try { pageFlip.destroy(); } catch (e) {} pageFlip = null; }
+  els.inner.innerHTML = '';
+  els.book.classList.remove('closed-mode', 'closed-end', 'end', 'at-cover', 'at-end');
+  const pw = Math.round(els.book.offsetWidth);
+  const ph = Math.round(pw * 595 / 842);
+  els.inner.style.width = `${pw}px`;
+  els.inner.style.height = `${ph}px`;
+  els.inner.style.transform = 'none';
+  pageFlip = new St.PageFlip(els.inner, {
+    showCover: true, usePortrait: true, width: pw, height: ph, size: 'fixed',
+    drawShadow: true, maxShadowOpacity: .55, flippingTime: 900,
+    mobileScrollSupport: false, useMouseEvents: true, swipeDistance: 30, showPageCorners: true,
+  });
+  let ready = false;
+  pageFlip.on('init', () => {
+    // Abre en la página pedida (#v=) una vez montado el libro
+    setTimeout(() => {
+      if (phonePage > 0) pageFlip.turnToPage(phonePage);
+      ready = true;
+      phoneSync();
+    }, 0);
+  });
+  pageFlip.on('flip', () => {
+    flipping = false;
+    if (!ready) return;
+    phonePage = pageFlip.getCurrentPageIndex();
+    phoneSync();
+  });
+  pageFlip.on('changeState', (e) => { if (e.data === 'flipping') { flipping = true; playTurnSound(); } });
+  pageFlip.loadFromImages(PAGE_FILES);
+}
+
+/* Menú "···" (celular): agrupa sonido, reproducción automática, compartir y pantalla completa */
+function setMore(open) {
+  $('mGroup').classList.toggle('open', open);
+  $('more').setAttribute('aria-expanded', String(open));
+}
+$('more').addEventListener('click', (e) => { e.stopPropagation(); setMore(!$('mGroup').classList.contains('open')); });
+document.addEventListener('click', (e) => { if (!e.target.closest('#mGroup, #more')) setMore(false); });
+
+/* Salto a página (celular): número de página del 1 al 32 */
+$('jump').addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (!isPhone() || !pageFlip) return;
+  const n = parseInt($('jumpIn').value, 10);
+  if (!Number.isFinite(n)) { toast('Escribe un número del 1 al 32'); return; }
+  const idx = Math.max(1, Math.min(PHONE_LAST - 1, n));
+  stopAuto();
+  pageFlip.turnToPage(idx);
+  $('jumpIn').blur();
+});
+
+/* Avanza o retrocede según el modo activo */
+function stepBy(d) {
+  if (isPhone()) {
+    if (!pageFlip || flipping) return;
+    if (d > 0) pageFlip.flipNext(); else pageFlip.flipPrev();
+    return;
+  }
+  goView(view + d);
+}
+function jumpEnd(last) {
+  if (isPhone()) { if (pageFlip) pageFlip.turnToPage(last ? PHONE_LAST : 0); return; }
+  goView(last ? VIEWS - 1 : 0);
+}
+function atLast() { return isPhone() ? phonePage >= PHONE_LAST : view >= VIEWS - 1; }
+
+/* ---------- Libro (StPageFlip) ---------- */
+function mountBook(startView) {
+  document.getElementById('hint').textContent = isPhone()
+    ? 'Desliza para pasar la página o usa las flechas'
+    : 'Arrastra una esquina de la página hacia el centro para pasarla';
+  if (isPhone()) { mountPhoneBook(); return; }
+  // Si el contenedor aún no tiene tamaño (cambio de vista en curso), espera un momento
+  if (els.book.offsetHeight < 50) {
+    setTimeout(() => mountBook(startView), 120);
+    return;
+  }
+  if (pageFlip) { try { pageFlip.destroy(); } catch (e) {} pageFlip = null; }
+  els.inner.innerHTML = '';
+
+  const common = {
+    showCover: false,                // papel de guarda + portada (ver LIB_FILES)
+    usePortrait: isPhone(),          // en celular, una página a la vez
+    drawShadow: true,
+    maxShadowOpacity: .55,
+    flippingTime: 900,
+    mobileScrollSupport: false,
+    useMouseEvents: true,
+    swipeDistance: 30,
+    showPageCorners: true,
+  };
+
+  // Escritorio: tamaño exacto en píxeles, igual que la geometría de StPageFlip
+  const boxH = els.book.offsetHeight;
+  const ph = Math.round(boxH);
+  const pw = Math.round(ph * 842 / 595);
+  els.inner.style.width = `${2 * pw}px`;
+  els.inner.style.height = `${ph}px`;
+  els.inner.style.transform = 'none';
+  pageFlip = new St.PageFlip(els.inner, { ...common, width: pw, height: ph, size: 'fixed' });
+  window.__book = pageFlip;
+
+  pageFlip.on('init', () => {
+    if (startView > 0) pageFlip.turnToPage(pageOfView(startView));
+    afterChange();
+  });
+  pageFlip.on('flip', () => { flipping = false; afterChange(); });
+  pageFlip.on('changeState', (e) => {
+    if (e.data === 'flipping') { flipping = true; playTurnSound(); }
+  });
+  pageFlip.loadFromImages(LIB_FILES);
+}
+
+function currentView() {
+  try { return viewOf(pageFlip.getCurrentPageIndex()); } catch (e) { return view; }
+}
+
+/* Portada y contraportada: desplazamiento y recorte, según la vista */
+function setPosition() {
+  // Sin desplazamiento: el libro siempre muestra dos páginas (papel de guarda + portada, etc.)
+  els.book.classList.remove('at-cover', 'at-end');
+}
+
+/* La contraportada ya es una hoja normal del libro; la página aparte queda oculta */
+function setEnd() {
+  els.book.classList.remove('end');
+}
+
+function afterChange() {
+  flipping = false;   // turnToPage también emite "flipping": aquí se libera el bloqueo
+  view = pendingEnd ? VIEWS - 1 : currentView();
+  pendingEnd = false;
+  setEnd(view === VIEWS - 1);
+  syncClosed();
+  syncClosedEnd();
+  els.counter.textContent = `${viewLabel(view)} · ${view + 1}/${VIEWS}`;
+  els.prev.disabled = els.navPrev.disabled = view === 0;
+  els.next.disabled = els.navNext.disabled = view === VIEWS - 1;
+  els.first.disabled = view === 0;
+  els.last.disabled = view === VIEWS - 1;
+  setPosition(view);
+  [...els.dots.children].forEach((d, i) => {
+    d.classList.toggle('on', i === view);
+    if (i === view) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current');
+  });
+  els.sr.textContent = `Vista ${view + 1} de ${VIEWS}: ${viewLabel(view)}`;
+  try { history.replaceState(null, '', `#v=${view + 1}`); } catch (e) {}
+}
+
+/* ---------- Libro cerrado ---------- */
+const closedEl = document.getElementById('closed');
+function syncClosed() {
+  const closedNow = els.book.classList.contains('closed-mode');
+  if (view === 0 && !isPhone()) {
+    if (!closedNow) {
+      // Volver a la portada: el libro se cierra. El estado abierto coincide con la doble página.
+      els.book.classList.add('closed-mode');
+      closedEl.classList.add('open');
+      requestAnimationFrame(() => requestAnimationFrame(() => closedEl.classList.remove('open')));
+    }
+  } else if (closedNow) {
+    els.book.classList.remove('closed-mode');
+  }
+}
+/* Cierre: al llegar a la contraportada el libro se cierra con su tapa */
+const closedEndEl = document.getElementById('closedEnd');
+function syncClosedEnd() {
+  const on = els.book.classList.contains('closed-end');
+  if (view === VIEWS - 1 && !isPhone()) {
+    if (!on) {
+      els.book.classList.add('closed-end');
+      closedEndEl.classList.add('open');
+      requestAnimationFrame(() => requestAnimationFrame(() => closedEndEl.classList.remove('open')));
+    }
+  } else if (on) {
+    els.book.classList.remove('closed-end');
+  }
+}
+function openEnd(then) {
+  flipping = true;
+  closedEndEl.classList.add('open');
+  setTimeout(() => {
+    els.book.classList.remove('closed-end');
+    flipping = false;
+    then();
+  }, 760);
+}
+closedEndEl.addEventListener('click', () => { if (view === VIEWS - 1 && !flipping) goView(VIEWS - 2); });
+
+/* Abrir: la tapa se expande; cuando termina, se muestra la doble página y empieza el volteo */
+function openClosed(then) {
+  flipping = true;
+  closedEl.classList.add('open');
+  setTimeout(() => {
+    els.book.classList.remove('closed-mode');
+    flipping = false;
+    then();
+  }, 760);
+}
+closedEl.addEventListener('click', () => { if (view === 0 && !flipping) goView(1); });
+
+function goView(v) {
+  if (v < 0 || v >= VIEWS || flipping || !pageFlip) return;
+  stopAuto();
+  if (view === VIEWS - 1 && v === VIEWS - 2 && els.book.classList.contains('closed-end')) {
+    openEnd(() => pageFlip.flipPrev());
+    return;
+  }
+  if (view === 0 && v === 1 && els.book.classList.contains('closed-mode')) {
+    openClosed(() => pageFlip.flipNext());
+    return;
+  }
+  setPosition(v);
+  if (Math.abs(v - view) <= 1) {
+    if (v > view) {
+      if (v === VIEWS - 1) pendingEnd = true;   // el último volteo termina en la contraportada
+      pageFlip.flipNext();
+    } else {
+      if (view === VIEWS - 1) setEnd(false);    // sale de la contraportada: vuelve el libro
+      pageFlip.flipPrev();
+    }
+  } else {
+    pendingEnd = v === VIEWS - 1;   // salto directo: si es la contraportada, se muestra sola
+    pageFlip.turnToPage(pageOfView(v));
+    afterChange();
+  }
+}
+
+function buildDots() {
+  for (let i = 0; i < VIEWS; i++) {
+    const b = document.createElement('button');
+    b.className = 'dot';
+    b.setAttribute('aria-label', `Ir a la vista ${i + 1}: ${viewLabel(i)}`);
+    b.title = viewLabel(i);
+    b.addEventListener('click', () => goView(i));
+    els.dots.appendChild(b);
+  }
+}
+
+/* ---------- Sonido de paso de página (síntesis) ---------- */
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+function playTurnSound() {
+  if (!soundOn) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const dur = 0.45;
+  const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const t = i / data.length;
+    data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * Math.min(1, t * 1.6)) * Math.pow(1 - t, 2.4);
+  }
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const band = ctx.createBiquadFilter();
+  band.type = 'bandpass'; band.frequency.value = 2000; band.Q.value = 0.6;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.3;
+  src.connect(band).connect(gain).connect(ctx.destination);
+  src.start();
+}
+
+/* ---------- Iconos y controles ---------- */
+const ICON = {
+  on:  '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
+  off: '<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
+  play: '<path class="fill" d="M7 4v16l13-8z"/>',
+  pause: '<path class="fill" d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+};
+function setIcons() {
+  els.soundIcon.innerHTML = soundOn ? ICON.on : ICON.off;
+  els.sound.setAttribute('aria-pressed', String(soundOn));
+  els.sound.title = soundOn ? 'Silenciar' : 'Activar sonido';
+  els.autoIcon.innerHTML = autoTimer ? ICON.pause : ICON.play;
+  els.auto.classList.toggle('active', !!autoTimer);
+  els.auto.setAttribute('aria-pressed', String(!!autoTimer));
+  els.zoom.classList.toggle('active', zoomed);
+  els.zoom.setAttribute('aria-pressed', String(zoomed));
+}
+function setSound(on) {
+  soundOn = on;
+  try { localStorage.setItem('brochure-sound', on ? 'on' : 'off'); } catch (e) {}
+  setIcons();
+}
+function setZoom(on) {
+  zoomed = on;
+  els.book.classList.toggle('zoomed', on);
+  els.stage.classList.toggle('zoomed', on);
+  setIcons();
+  // Remonta el libro a su nuevo tamaño, en la misma vista
+  requestAnimationFrame(() => mountBook(view));
+}
+
+function startAuto() {
+  stopAutoTimer();
+  autoTimer = setInterval(() => {
+    if (atLast()) { stopAuto(); return; }
+    if (!flipping) stepBy(1);
+  }, 4000);
+  setIcons();
+}
+function stopAutoTimer() { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } }
+function stopAuto() { stopAutoTimer(); setIcons(); }
+
+let toastTimer = null;
+function toast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove('show'), 1800);
+}
+async function share() {
+  const data = { title: 'USMPTV — Brochure 2025', text: 'Brochure digital de USMPTV', url: location.href.split('#')[0] };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+    await navigator.clipboard.writeText(data.url);
+    toast('Enlace copiado');
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('No se pudo compartir');
+  }
+}
+function toggleFull() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+
+/* ---------- Eventos ---------- */
+els.prev.addEventListener('click', () => stepBy(-1));
+els.next.addEventListener('click', () => stepBy(1));
+els.navPrev.addEventListener('click', () => stepBy(-1));
+els.navNext.addEventListener('click', () => stepBy(1));
+els.first.addEventListener('click', () => jumpEnd(false));
+els.last.addEventListener('click', () => jumpEnd(true));
+els.zoom.addEventListener('click', () => setZoom(!zoomed));
+els.sound.addEventListener('click', () => { ensureAudio(); setSound(!soundOn); });
+els.auto.addEventListener('click', () => { if (autoTimer) stopAuto(); else startAuto(); });
+els.share.addEventListener('click', share);
+els.full.addEventListener('click', toggleFull);
+
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  switch (e.key) {
+    case 'ArrowRight': case 'PageDown': e.preventDefault(); stopAuto(); stepBy(1); break;
+    case 'ArrowLeft':  case 'PageUp':   e.preventDefault(); stopAuto(); stepBy(-1); break;
+    case 'Home': e.preventDefault(); jumpEnd(false); break;
+    case 'End':  e.preventDefault(); jumpEnd(true); break;
+    case 'f': case 'F': toggleFull(); break;
+    case 'm': case 'M': ensureAudio(); setSound(!soundOn); break;
+  }
+});
+document.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+
+// Al cambiar el tamaño de la ventana (o pasar a celular) se remonta el libro
+let resizeTimer = null, lastPhone = isPhone();
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const phone = isPhone();
+    if (phone !== lastPhone) {
+      // Traslada la posición entre el modo de páginas sueltas y el de libro
+      lastPhone = phone;
+      if (phone) phonePage = view === 0 ? 0 : 2 * view - 1;
+      else view = Math.min(VIEWS - 1, Math.floor((phonePage + 1) / 2));
+      mountBook(view);
+    } else if (!phone && !zoomed) {
+      mountBook(view);
+    }
+  }, 250);
+});
+
+/* ---------- Inicio ---------- */
+buildDots();
+setIcons();
+mountBook(view);
+</script>
+</body>
+</html>
+
+
+
+
