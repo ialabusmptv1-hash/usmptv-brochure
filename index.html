@@ -239,6 +239,7 @@
       --bh: auto; width: min(100%, calc(72dvh * 1.415)); height: auto; aspect-ratio: 842 / 595;
     }
     .book #closed, .book #closedEnd, .book #endCover { display: none !important; }
+    .book canvas, .stf__canvas { touch-action: pan-y; }
     .nav { display: none; }
     .bottombar .dots { display: none; }
     .bottombar { padding: 8px 16px 14px; }
@@ -457,6 +458,19 @@ function mountPhoneBook() {
   });
   pageFlip.on('changeState', (e) => { if (e.data === 'flipping') { flipping = true; playTurnSound(); } });
   pageFlip.loadFromImages(PAGE_FILES);
+  // Nitidez en celular: StPageFlip dibuja el canvas a tamaño CSS (1x); lo subimos a la densidad real de la pantalla
+  try {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const ui = pageFlip.ui;
+    ui.resizeCanvas = function () {
+      const r = this.canvas.getBoundingClientRect();
+      this.canvas.width = Math.round(r.width * dpr);
+      this.canvas.height = Math.round(r.height * dpr);
+      this.canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    ui.resizeCanvas();
+    pageFlip.update();
+  } catch (e) { /* si falla, queda el dibujo a 1x */ }
 }
 
 /* Menú "···" (celular): agrupa sonido, reproducción automática, compartir y pantalla completa */
