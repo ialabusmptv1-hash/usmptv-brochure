@@ -471,6 +471,23 @@ function mountPhoneBook() {
     ui.resizeCanvas();
     pageFlip.update();
   } catch (e) { /* si falla, queda el dibujo a 1x */ }
+  // Deslizar con el dedo: un gesto horizontal corto y rápido pasa de página, sin tener que tomar la esquina
+  if (!els.book._swipeBound) {
+    let sx = 0, sy = 0, st = 0;
+    els.book.addEventListener('touchstart', (e) => {
+      if (!isPhone() || e.touches.length !== 1) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+    }, { passive: true });
+    els.book.addEventListener('touchend', (e) => {
+      if (!isPhone() || !pageFlip || !e.changedTouches.length) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < 1.5 * Math.abs(dy) || Date.now() - st > 900) return;
+      if (flipping || pageFlip.getState() !== 'read') return;
+      if (dx < 0) pageFlip.flipNext(); else pageFlip.flipPrev();
+    }, { passive: true });
+    els.book._swipeBound = true;
+  }
 }
 
 /* Menú "···" (celular): agrupa sonido, reproducción automática, compartir y pantalla completa */
