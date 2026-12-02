@@ -73,9 +73,10 @@
      StPageFlip dibuja dentro de #inner. */
   .book {
     /* Propiedades animables para que el recorte y el desplazamiento se muevan igual que el volteo */
-    --bh: min(calc(100dvh - 130px), calc(92vw / 2.83), 1100px);
+    --bh: min(calc(100dvh - 130px), calc((100vw - 180px) / 2.83), 1100px);
     --mask-l: 0%; --mask-r: 100%; --shift: 0%;
     position: relative;
+    flex: 0 0 auto;
     height: var(--bh);
     width: calc(var(--bh) * 2.83);
     margin: 0 auto;
