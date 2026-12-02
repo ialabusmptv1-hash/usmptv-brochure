@@ -570,6 +570,19 @@ function mountBook(startView) {
     if (e.data === 'flipping') { flipping = true; playTurnSound(); }
   });
   pageFlip.loadFromImages(LIB_FILES);
+  // Nitidez en laptop y PC de alta densidad: el canvas se dibuja a la densidad real de la pantalla
+  try {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const ui = pageFlip.ui;
+    ui.resizeCanvas = function () {
+      const r = this.canvas.getBoundingClientRect();
+      this.canvas.width = Math.round(r.width * dpr);
+      this.canvas.height = Math.round(r.height * dpr);
+      this.canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    ui.resizeCanvas();
+    pageFlip.update();
+  } catch (e) { /* si falla, queda el dibujo a 1x */ }
 }
 
 function currentView() {
