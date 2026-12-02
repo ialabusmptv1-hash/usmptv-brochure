@@ -429,6 +429,7 @@ function phoneSync() {
 function mountPhoneBook() {
   if (els.book.offsetWidth < 50) { setTimeout(mountPhoneBook, 120); return; }
   if (pageFlip) { try { pageFlip.destroy(); } catch (e) {} pageFlip = null; }
+  ensureInner();
   els.inner.innerHTML = '';
   els.book.classList.remove('closed-mode', 'closed-end', 'end', 'at-cover', 'at-end');
   const pw = Math.round(els.book.offsetWidth);
@@ -537,6 +538,7 @@ function mountBook(startView) {
     return;
   }
   if (pageFlip) { try { pageFlip.destroy(); } catch (e) {} pageFlip = null; }
+  ensureInner();
   els.inner.innerHTML = '';
 
   const common = {
@@ -570,6 +572,29 @@ function mountBook(startView) {
     if (e.data === 'flipping') { flipping = true; playTurnSound(); }
   });
   pageFlip.loadFromImages(LIB_FILES);
+  // Nitidez en pantallas de alta densidad (HP, Mac): el canvas se dibuja al tamaño real de la pantalla.
+  // Se mide con clientWidth/clientHeight porque el libro se anima al cambiar de tamaño.
+  try {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    pageFlip.ui.resizeCanvas = function () {
+      const w = this.canvas.clientWidth, h = this.canvas.clientHeight;
+      if (!w || !h) return;
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      this.canvas.getContext('2d').setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    pageFlip.ui.resizeCanvas();
+    pageFlip.update();
+  } catch (e) { /* si falla, queda el dibujo a 1x */ }
+}
+
+/* StPageFlip.destroy() quita el contenedor #inner del DOM; hay que volver a crearlo antes de remontar el libro */
+function ensureInner() {
+  if (els.inner && els.inner.isConnected) return;
+  const d = document.createElement('div');
+  d.id = 'inner';
+  els.book.prepend(d);
+  els.inner = d;
 }
 
 function currentView() {
