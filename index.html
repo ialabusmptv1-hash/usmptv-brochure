@@ -358,10 +358,11 @@
 /* ---------- Contenido ----------
    Páginas del libro, en orden: portada, p01…p38, contraportada.
    Vistas: 0 = portada sola; k = páginas 2k-1 y 2k; última = contraportada sola. */
+const CACHE = 'v=2026b';   // versión de las imágenes: evita que el navegador muestre portadas viejas en caché
 const PAGE_FILES = [
-  'cover/portada_full.jpg',
-  ...Array.from({length: 38}, (_, i) => `pages/p${String(i + 1).padStart(2, '0')}.jpg`),
-  'cover/contraportada_full.jpg',
+  `cover/portada_full.jpg?${CACHE}`,
+  ...Array.from({length: 38}, (_, i) => `pages/p${String(i + 1).padStart(2, '0')}.jpg?${CACHE}`),
+  `cover/contraportada_full.jpg?${CACHE}`,
 ];
 const VIEWS = PAGE_FILES.length / 2 + 1;   // 0 = portada, dobles intermedios, última = contraportada
 // Lo que dibuja StPageFlip: portada + p01…p38 + una hoja en blanco para que la última hoja tenga reverso
