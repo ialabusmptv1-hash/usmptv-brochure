@@ -346,7 +346,7 @@
   <div class="bottom-stack">
     <div class="hint" id="hint">Arrastra una esquina de la página hacia el centro para pasarla</div>
     <div class="dots" id="dots" aria-label="Ir a una vista"></div>
-    <form class="jump" id="jump" autocomplete="off"><span>Ir a la pág.</span><input id="jumpIn" type="number" inputmode="numeric" min="1" max="32" aria-label="Número de página, del 1 al 32"><span>/ 32</span><button type="submit">Ir</button></form>
+    <form class="jump" id="jump" autocomplete="off"><span>Ir a la pág.</span><input id="jumpIn" type="number" inputmode="numeric" min="1" max="38" aria-label="Número de página, del 1 al 38"><span>/ 38</span><button type="submit">Ir</button></form>
   </div>
 </footer>
 
@@ -356,15 +356,15 @@
 <script src="js/page-flip.browser.js"></script>
 <script>
 /* ---------- Contenido ----------
-   Páginas del libro, en orden: portada, p01…p32, contraportada.
-   Vistas: 0 = portada sola; k = páginas 2k-1 y 2k; 17 = contraportada sola. */
+   Páginas del libro, en orden: portada, p01…p38, contraportada.
+   Vistas: 0 = portada sola; k = páginas 2k-1 y 2k; última = contraportada sola. */
 const PAGE_FILES = [
   'cover/portada_full.jpg',
-  ...Array.from({length: 32}, (_, i) => `pages/p${String(i + 1).padStart(2, '0')}.jpg`),
+  ...Array.from({length: 38}, (_, i) => `pages/p${String(i + 1).padStart(2, '0')}.jpg`),
   'cover/contraportada_full.jpg',
 ];
-const VIEWS = 18;                     // 0 = portada, 1..16 = dobles, 17 = contraportada
-// Lo que dibuja StPageFlip: portada + p01…p32 + una hoja en blanco para que la última hoja tenga reverso
+const VIEWS = PAGE_FILES.length / 2 + 1;   // 0 = portada, dobles intermedios, última = contraportada
+// Lo que dibuja StPageFlip: portada + p01…p38 + una hoja en blanco para que la última hoja tenga reverso
 // Papel de guarda: la portada va a la derecha y a la izquierda hay una página del color del brochure.
 // Así no aparece blanco al girar. Pares (2k, 2k+1) = vistas: 0 = guarda|portada, 17 = contra|guarda.
 const LIB_FILES = ['cover/endpaper.jpg', ...PAGE_FILES, 'cover/endpaper.jpg'];
@@ -500,12 +500,12 @@ function setMore(open) {
 $('more').addEventListener('click', (e) => { e.stopPropagation(); setMore(!$('mGroup').classList.contains('open')); });
 document.addEventListener('click', (e) => { if (!e.target.closest('#mGroup, #more')) setMore(false); });
 
-/* Salto a página (celular): número de página del 1 al 32 */
+/* Salto a página (celular): número de página del 1 al 38 */
 $('jump').addEventListener('submit', (e) => {
   e.preventDefault();
   if (!isPhone() || !pageFlip) return;
   const n = parseInt($('jumpIn').value, 10);
-  if (!Number.isFinite(n)) { toast('Escribe un número del 1 al 32'); return; }
+  if (!Number.isFinite(n)) { toast('Escribe un número del 1 al 38'); return; }
   const idx = Math.max(1, Math.min(PHONE_LAST - 1, n));
   stopAuto();
   pageFlip.turnToPage(idx);
