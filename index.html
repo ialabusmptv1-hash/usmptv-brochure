@@ -338,7 +338,7 @@
 
 <main class="stage" id="stage">
   <button class="nav prev" id="navPrev" aria-label="Vista anterior"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <div class="book" id="book"><div id="inner"></div><div id="closedEnd"><div class="board"></div><div class="cov"><img class="raw" src="=2026b" alt="Contraportada"><img class="full" src="=2026b" alt=""></div></div><div id="closed"><div class="board"></div><div class="cov"><img class="raw" src="=2026b" alt="Portada"><img class="full" src="=2026b" alt=""></div></div><div id="endCover"><img src="=2026b" alt="Contraportada"></div></div>
+  <div class="book" id="book"><div id="inner"></div><div id="closedEnd"><div class="board"></div><div class="cov"><img class="raw" src="cover/contraportada_raw.jpg?v=2026b" alt="Contraportada"><img class="full" src="cover/contraportada_full.jpg?v=2026b" alt=""></div></div><div id="closed"><div class="board"></div><div class="cov"><img class="raw" src="cover/portada_raw.jpg?v=2026b" alt="Portada"><img class="full" src="cover/portada_full.jpg?v=2026b" alt=""></div></div><div id="endCover"><img src="cover/contraportada_full.jpg?v=2026b" alt="Contraportada"></div></div>
   <button class="nav next" id="navNext" aria-label="Vista siguiente"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
 </main>
 
@@ -573,7 +573,8 @@ function mountBook(startView) {
   pageFlip.on('changeState', (e) => {
     if (e.data === 'flipping') { flipping = true; playTurnSound(); }
   });
-  pageFlip.loadFromImages(LIB_FILES);
+  // Escritorio: páginas en alta resolución (pages-hd, 2800 px) para que no pierdan nitidez en pantallas grandes
+  pageFlip.loadFromImages(LIB_FILES.map(s => s.replace('pages/', 'pages-hd/')));
   // Nitidez en pantallas de alta densidad (HP, Mac): el canvas se dibuja al tamaño real de la pantalla.
   // Se mide con clientWidth/clientHeight porque el libro se anima al cambiar de tamaño.
   try {
